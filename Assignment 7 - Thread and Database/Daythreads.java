@@ -17,7 +17,11 @@ public class Daythreads extends JFrame {
     JButton tomboljumat;
     JButton tombolsabtu;
 
+    private final CounterKlikDAO dao;
+
     public Daythreads() {
+        this.dao = new CounterKlikDAO();
+
         layoutUtama = new GridLayout(2, 1);
         layoutTombol = new GridLayout(2, 3, 8, 8);
 
@@ -38,8 +42,10 @@ public class Daythreads extends JFrame {
                 JButton tombolDiklik = (JButton) e.getSource();
                 String hari = tombolDiklik.getText();
 
-                // Membuat dan menjalankan thread terpisah saat tombol diklik
-                ThreadHari th = new ThreadHari(Daythreads.this, hari);
+                tombolDiklik.setEnabled(false);
+                labelUtama.setText("Saving...");
+
+                ThreadHari th = new ThreadHari(Daythreads.this, tombolDiklik, hari, dao);
                 th.start();
             }
         };
@@ -69,7 +75,9 @@ public class Daythreads extends JFrame {
     }
 
     public static void main(String[] args) {
-        ClickerDay clickerDay = new ClickerDay();
-        clickerDay.setVisible(true);
+        SwingUtilities.invokeLater(() -> {
+            Daythreads frame = new Daythreads();
+            frame.setVisible(true);
+        });
     }
 }
